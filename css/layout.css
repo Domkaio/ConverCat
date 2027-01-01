@@ -73,19 +73,6 @@ footer {
   flex-wrap: wrap;
 }
 
-.privacy-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 6px 12px;
-  border-radius: 99px;
-  background: rgba(74, 222, 128, 0.1);
-  border: 1px solid rgba(74, 222, 128, 0.32);
-  color: #bbf7d0;
-}
-
 .install-btn {
   display: inline-flex;
   align-items: center;
@@ -274,12 +261,12 @@ footer {
   align-items: start;
 }
 
-.opts {
+.work .opts {
   display: flex;
   flex-direction: column;
   gap: 14px;
   position: sticky;
-  top: 78px;
+  top: 76px;
 }
 
 footer {

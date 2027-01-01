@@ -32,8 +32,9 @@
     grid-template-columns: 1fr;
   }
 
-  .opts {
+  .work .opts {
     position: static;
+    top: auto;
   }
 }
 

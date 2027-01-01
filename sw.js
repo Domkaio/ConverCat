@@ -1,5 +1,5 @@
 /* ConverCat Service Worker — Offline app shell + lazy FFmpeg bundle caching */
-const SHELL_CACHE = 'convercat-shell-v2';
+const SHELL_CACHE = 'convercat-shell-v3';
 const VENDOR_CACHE = 'convercat-vendor-v1';
 
 const SHELL_ASSETS = [
