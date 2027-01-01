@@ -1,0 +1,122 @@
+/* ConverCat — Keyframes and prefers-reduced-motion support */
+
+@keyframes auroraFloat {
+  50% {
+    transform: translate(5vmax, 3.5vmax) scale(1.12);
+  }
+}
+
+@keyframes gradientShine {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes borderSpin {
+  to {
+    --ang: 360deg;
+  }
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes cardPop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+}
+
+@keyframes pawFloat {
+  50% {
+    transform: translateY(-7px) rotate(-6deg);
+  }
+}
+
+@keyframes pawJump {
+  50% {
+    transform: translateY(-12px) scale(1.16);
+  }
+}
+
+@keyframes mascotBob {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes mascotBusy {
+  50% {
+    transform: translateY(-5px) rotate(2deg);
+  }
+}
+
+@keyframes mascotAlert {
+  40% {
+    transform: translateY(-10px) scale(1.06);
+  }
+}
+
+@keyframes mascotPet {
+  30% {
+    transform: scale(1.1) rotate(-4deg);
+  }
+  65% {
+    transform: scale(0.97) rotate(3deg);
+  }
+}
+
+@keyframes tailWag {
+  50% {
+    transform: rotate(13deg);
+  }
+}
+
+@keyframes eyeBlink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes pulseDot {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes btnRipple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  #bg,
+  #fx {
+    display: none;
+  }
+}

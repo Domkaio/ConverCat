@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090612">
+  <title>ConverCat — Conversor de Imagens, Vídeos, Áudio e PDF</title>
+  <meta name="description" content="Converta imagens, vídeos, áudios e crie PDFs direto no navegador. Rápido, em lote, com máxima qualidade e 100% privado.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/animations.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+  <script src="./vendor/ffmpeg/ffmpeg.js" defer></script>
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Pular para o conversor</a>
+
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <img src="./icons/icon.svg" alt="" width="26" height="26">
+      </div>
+      <span class="logo">Conver<b>Cat</b></span>
+      <span class="badge">v2.0 🐾</span>
+    </div>
+    <div class="topbar-right">
+      <span class="privacy-pill" title="Nenhum arquivo é enviado para servidores externos">🔒 100% Processamento Local</span>
+      <button type="button" class="install-btn" id="installPwaBtn" hidden>📲 Instalar App</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="hero-text">
+      <h1>Converta <em>tudo</em>.<br>No seu navegador.</h1>
+      <p class="hero-sub">
+        Imagens, vídeos, áudios e PDFs em lote com qualidade profissional — <strong>sem enviar nenhum arquivo</strong> para a internet.
+      </p>
+      <div class="pills" aria-label="Destaques">
+        <span>🔒 Privacidade total</span>
+        <span>⚡ Fila inteligente</span>
+        <span>🎞️ Vídeo, Áudio &amp; GIF/WEBP</span>
+        <span>📄 PDF personalizável</span>
+      </div>
+      <div class="stats" aria-label="Estatísticas locais">
+        <div class="stat-card">
+          <b id="stFiles">0</b>
+          <small>arquivos convertidos</small>
+        </div>
+        <div class="stat-card">
+          <b id="stSaved">0 B</b>
+          <small>espaço economizado</small>
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="mascot"
+      id="mascot"
+      data-mood="idle"
+      title="Faça carinho no gatinho!"
+      aria-label="Gatinho mascote do ConverCat. Pressione para interagir."
+    >
+      <div class="bubble" id="bubble" aria-live="polite">Miau! Solte seus arquivos aqui 🐾</div>
+      <svg viewBox="0 0 200 210" id="cat" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2c2b3d"/>
+            <stop offset="1" stop-color="#0c0b13"/>
+          </linearGradient>
+          <radialGradient id="glow">
+            <stop offset="0" stop-color="#8b5cf6" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="100" cy="110" r="98" fill="url(#glow)"/>
+        <path class="tail" d="M150 175 C195 170 205 120 182 98" fill="none" stroke="#15141f" stroke-width="16" stroke-linecap="round"/>
+        <ellipse cx="100" cy="170" rx="46" ry="34" fill="url(#fur)" stroke="#4c4a69" stroke-width="2"/>
+        <ellipse cx="82" cy="196" rx="14" ry="9" fill="#1c1c27" stroke="#4c4a69" stroke-width="2"/>
+        <ellipse cx="118" cy="196" rx="14" ry="9" fill="#1c1c27" stroke="#4c4a69" stroke-width="2"/>
+        <g class="head">
+          <path d="M44 84 L38 30 L84 58 Z" fill="url(#fur)" stroke="#4c4a69" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M156 84 L162 30 L116 58 Z" fill="url(#fur)" stroke="#4c4a69" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M50 74 L46 44 L72 60 Z" fill="#ff8fb8"/>
+          <path d="M150 74 L154 44 L128 60 Z" fill="#ff8fb8"/>
+          <ellipse cx="100" cy="100" rx="64" ry="54" fill="url(#fur)" stroke="#4c4a69" stroke-width="2"/>
+          <path d="M100 48 v16 M86 52 l3 12 M114 52 l-3 12" stroke="#3c3b52" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="100" cy="122" rx="30" ry="21" fill="#1f1e2c"/>
+          <g class="eyes">
+            <g class="eye">
+              <ellipse cx="72" cy="98" rx="14" ry="15" fill="#ffd60a"/>
+              <ellipse class="pupil" cx="72" cy="99" rx="5" ry="10" fill="#0a0a0e"/>
+              <circle class="shine" cx="69" cy="95" r="3" fill="#fff"/>
+            </g>
+            <g class="eye">
+              <ellipse cx="128" cy="98" rx="14" ry="15" fill="#ffd60a"/>
+              <ellipse class="pupil" cx="128" cy="99" rx="5" ry="10" fill="#0a0a0e"/>
+              <circle class="shine" cx="125" cy="95" r="3" fill="#fff"/>
+            </g>
+          </g>
+          <g class="happy-eyes" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linecap="round">
+            <path d="M60 102 Q72 88 84 102"/>
+            <path d="M116 102 Q128 88 140 102"/>
+          </g>
+          <g class="error-eyes" fill="none" stroke="#fb7185" stroke-width="4.5" stroke-linecap="round">
+            <path d="M63 91 L81 107 M81 91 L63 107"/>
+            <path d="M119 91 L137 107 M137 91 L119 107"/>
+          </g>
+          <path d="M94 114 h12 l-6 8 Z" fill="#ff6f9c"/>
+          <path d="M100 122 v6 M100 128 q-8 8 -16 2 M100 128 q8 8 16 2" fill="none" stroke="#9e9ab8" stroke-width="3" stroke-linecap="round"/>
+          <g stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".85">
+            <path d="M30 112 l28 4 M30 126 l28 -4 M170 112 l-28 4 M170 126 l-28 -4"/>
+          </g>
+          <circle cx="56" cy="118" r="9" fill="#ff7aa8" opacity=".2"/>
+          <circle cx="144" cy="118" r="9" fill="#ff7aa8" opacity=".2"/>
+        </g>
+      </svg>
+    </button>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Modos de conversão">
+    <i class="ind" id="ind" aria-hidden="true"></i>
+    <button type="button" role="tab" id="tab-image" data-tab="image" aria-controls="p-image" aria-selected="true" class="on">
+      <span class="tab-icon" aria-hidden="true">🖼️</span> Imagens
+    </button>
+    <button type="button" role="tab" id="tab-video" data-tab="video" aria-controls="p-video" aria-selected="false" tabindex="-1">
+      <span class="tab-icon" aria-hidden="true">🎬</span> Vídeos &amp; Áudio
+    </button>
+    <button type="button" role="tab" id="tab-pdf" data-tab="pdf" aria-controls="p-pdf" aria-selected="false" tabindex="-1">
+      <span class="tab-icon" aria-hidden="true">📄</span> Imagens → PDF
+    </button>
+  </nav>
+
+  <main id="main">
+    <!-- ================= IMAGENS ================= -->
+    <section class="panel on" id="p-image" data-panel="image" role="tabpanel" aria-labelledby="tab-image">
+      <div class="drop tilt" tabindex="0" role="button" aria-label="Adicionar imagens para conversão">
+        <input type="file" multiple accept="image/*,.heic,.heif,.avif,.bmp,.ico,.svg,.tif,.tiff" hidden>
+        <div class="paw" aria-hidden="true">🐾</div>
+        <h2>Solte suas <u>imagens</u> aqui</h2>
+        <p>ou clique para escolher · cole da área de transferência com <kbd>Ctrl</kbd>+<kbd>V</kbd></p>
+        <div class="fmts" aria-label="Formatos de entrada suportados">
+          <span>PNG</span><span>JPG</span><span>WEBP</span><span>AVIF</span><span>GIF</span><span>BMP</span><span>SVG</span><span>ICO</span>
+        </div>
+      </div>
+
+      <div class="work">
+        <aside class="glass opts" aria-label="Configurações de imagem">
+          <h3 class="section-title">Converter para</h3>
+          <div class="chips" id="imgFmt" role="radiogroup" aria-label="Formato de saída de imagem">
+            <button type="button" role="radio" aria-checked="false" data-v="png">PNG</button>
+            <button type="button" role="radio" aria-checked="false" data-v="jpg">JPG</button>
+            <button type="button" role="radio" aria-checked="true" data-v="webp" class="on">WEBP</button>
+            <button type="button" role="radio" aria-checked="false" data-v="avif">AVIF</button>
+            <button type="button" role="radio" aria-checked="false" data-v="bmp">BMP</button>
+            <button type="button" role="radio" aria-checked="false" data-v="ico">ICO</button>
+          </div>
+
+          <label class="row" id="rowQ">
+            <span>Qualidade <b id="qVal">90</b>%</span>
+            <input type="range" id="imgQ" min="40" max="100" value="90">
+          </label>
+
+          <label class="row">
+            <span>Largura máxima (mantém proporção)</span>
+            <select id="imgW">
+              <option value="0">Original</option>
+              <option value="3840">3840 px (4K)</option>
+              <option value="2560">2560 px (QHD)</option>
+              <option value="1920">1920 px (Full HD)</option>
+              <option value="1280">1280 px (HD)</option>
+              <option value="800">800 px</option>
+              <option value="512">512 px</option>
+            </select>
+          </label>
+
+          <label class="row off" id="rowBg">
+            <span>Cor de fundo (para transparência em JPG/BMP)</span>
+            <input type="color" id="imgBg" value="#ffffff">
+          </label>
+
+          <label class="row">
+            <span>Conversões simultâneas</span>
+            <select id="imgConc">
+              <option value="1">1 por vez (economia de RAM)</option>
+              <option value="2">2 simultâneas</option>
+              <option value="3" selected>3 simultâneas (padrão)</option>
+            </select>
+          </label>
+
+          <p class="hint" id="imgHint"></p>
+        </aside>
+
+        <div class="glass listbox">
+          <div class="lhead">
+            <h3 class="section-title">Fila de imagens</h3>
+            <span class="sum"></span>
+          </div>
+          <ul class="list" aria-label="Lista de imagens na fila"></ul>
+          <div class="empty">
+            <div class="empty-icon" aria-hidden="true">🐈‍⬛</div>
+            <strong>Nenhuma imagem na fila.</strong><br>
+            <small>Arraste arquivos acima, clique para selecionar ou cole com Ctrl+V.</small>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn primary go">✨ Converter tudo</button>
+            <button type="button" class="btn zip" hidden>📦 Baixar tudo (<b>0</b>) .zip</button>
+            <button type="button" class="btn ghost clear">🧹 Limpar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VÍDEOS & ÁUDIO ================= -->
+    <section class="panel" id="p-video" data-panel="video" role="tabpanel" aria-labelledby="tab-video" hidden>
+      <div class="drop tilt" tabindex="0" role="button" aria-label="Adicionar vídeos, áudios ou animações">
+        <input type="file" multiple accept="video/*,audio/*,.mkv,.avi,.flv,.wmv,.m4v,.mov,.ts,.3gp,.mpg,.mpeg,.ogv,.webm,.mp4,.gif,.webp,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus" hidden>
+        <div class="paw" aria-hidden="true">🎬</div>
+        <h2>Solte seus <u>vídeos ou áudios</u> aqui</h2>
+        <p>MP4, MKV, WEBM, MOV, AVI, GIF, WEBP animado, MP3, WAV</p>
+        <div class="fmts" aria-label="Formatos de mídia suportados">
+          <span>MP4</span><span>MKV</span><span>WEBM</span><span>MOV</span><span>AVI</span><span>GIF</span><span>WEBP</span><span>MP3</span><span>WAV</span>
+        </div>
+      </div>
+
+      <div class="work">
+        <aside class="glass opts" aria-label="Configurações de vídeo e áudio">
+          <h3 class="section-title">Converter para</h3>
+          <div class="chips" id="vidFmt" role="radiogroup" aria-label="Formato de saída de vídeo ou áudio">
+            <button type="button" role="radio" aria-checked="true" data-v="mp4" class="on">MP4</button>
+            <button type="button" role="radio" aria-checked="false" data-v="mkv">MKV</button>
+            <button type="button" role="radio" aria-checked="false" data-v="webm">WEBM</button>
+            <button type="button" role="radio" aria-checked="false" data-v="mov">MOV</button>
+            <button type="button" role="radio" aria-checked="false" data-v="avi">AVI</button>
+            <button type="button" role="radio" aria-checked="false" data-v="gif">GIF</button>
+            <button type="button" role="radio" aria-checked="false" data-v="webp">WEBP</button>
+            <button type="button" role="radio" aria-checked="false" data-v="mp3">MP3</button>
+            <button type="button" role="radio" aria-checked="false" data-v="wav">WAV</button>
+          </div>
+
+          <p class="hint" id="vidCodecHint"></p>
+
+          <label class="row" data-hide="wav">
+            <span>Qualidade</span>
+            <select id="vQ">
+              <option value="max">Máxima (quase sem perdas)</option>
+              <option value="high" selected>Alta (recomendado)</option>
+              <option value="med">Média (equilibrado)</option>
+              <option value="small">Compacto (menor arquivo)</option>
+            </select>
+          </label>
+
+          <label class="row" data-hide="mp3 wav gif webp">
+            <span>Resolução máxima</span>
+            <select id="vRes">
+              <option value="0">Original</option>
+              <option value="2160">2160p (4K)</option>
+              <option value="1080">1080p (Full HD)</option>
+              <option value="720">720p (HD)</option>
+              <option value="480">480p</option>
+              <option value="360">360p</option>
+            </select>
+          </label>
+
+          <label class="row" data-show="mp4 mkv webm mov">
+            <span>Velocidade × compressão</span>
+            <select id="vSpd">
+              <option value="fast">Mais rápido</option>
+              <option value="bal" selected>Equilibrado</option>
+              <option value="best">Menor arquivo (mais lento)</option>
+            </select>
+          </label>
+
+          <label class="row off" data-show="gif webp">
+            <span>FPS da animação</span>
+            <select id="vFps">
+              <option value="10">10 FPS</option>
+              <option value="15" selected>15 FPS</option>
+              <option value="24">24 FPS</option>
+              <option value="30">30 FPS</option>
+            </select>
+          </label>
+
+          <label class="row off" data-show="gif webp">
+            <span>Largura da animação</span>
+            <select id="vW">
+              <option value="320">320 px</option>
+              <option value="480" selected>480 px</option>
+              <option value="720">720 px</option>
+              <option value="0">Original</option>
+            </select>
+          </label>
+
+          <label class="row off" data-show="gif webp">
+            <span>Duração máxima</span>
+            <select id="vDur">
+              <option value="5">5 segundos</option>
+              <option value="10" selected>10 segundos</option>
+              <option value="20">20 segundos</option>
+              <option value="0">Vídeo inteiro</option>
+            </select>
+          </label>
+
+          <label class="toggle-row" id="rowFastRemux" data-show="mp4 mkv mov mp3 wav">
+            <input type="checkbox" id="vRemux">
+            <span>
+              <strong>Cópia rápida (sem re-codificar)</strong>
+              Remuxa instantaneamente quando os codecs já são compatíveis; re-codifica automaticamente se necessário.
+            </span>
+          </label>
+
+          <label class="row">
+            <span>Conversões simultâneas</span>
+            <select id="vPar">
+              <option value="1" selected>1 por vez (recomendado · menos RAM)</option>
+              <option value="2">2 simultâneas (desktop com bastante RAM)</option>
+            </select>
+          </label>
+
+          <div class="engine-pill" id="ffmpegStatus" data-status="idle" aria-live="polite">
+            <span class="engine-dot" aria-hidden="true"></span>
+            <span id="ffmpegStatusText">Motor FFmpeg: sob demanda (carrega ao converter)</span>
+          </div>
+        </aside>
+
+        <div class="glass listbox">
+          <div class="lhead">
+            <h3 class="section-title">Fila de vídeos e áudios</h3>
+            <span class="sum"></span>
+          </div>
+          <ul class="list" aria-label="Lista de vídeos e áudios na fila"></ul>
+          <div class="empty">
+            <div class="empty-icon" aria-hidden="true">🎞️</div>
+            <strong>Nenhum arquivo de mídia ainda.</strong><br>
+            <small>Adicione vídeos, áudios, GIFs ou WEBPs animados para começar.</small>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn primary go">✨ Converter tudo</button>
+            <button type="button" class="btn zip" hidden>📦 Baixar tudo (<b>0</b>) .zip</button>
+            <button type="button" class="btn ghost clear">🧹 Limpar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= IMAGENS → PDF ================= -->
+    <section class="panel" id="p-pdf" data-panel="pdf" role="tabpanel" aria-labelledby="tab-pdf" hidden>
+      <div class="drop tilt" tabindex="0" role="button" aria-label="Adicionar imagens para montar o PDF">
+        <input type="file" multiple accept="image/*,.heic,.heif,.avif,.bmp,.svg,.tif,.tiff" hidden>
+        <div class="paw" aria-hidden="true">📄</div>
+        <h2>Junte várias <u>imagens</u> em um PDF</h2>
+        <p>Adicione, reordene arrastando ou usando ◀ ▶, visualize o layout e gere o PDF localmente</p>
+        <div class="fmts" aria-label="Formatos de imagem aceitos para PDF">
+          <span>PNG</span><span>JPG</span><span>WEBP</span><span>AVIF</span><span>GIF</span><span>BMP</span><span>SVG</span>
+        </div>
+      </div>
+
+      <div class="work">
+        <aside class="glass opts" aria-label="Opções do PDF">
+          <h3 class="section-title">Opções do PDF</h3>
+
+          <label class="row">
+            <span>Tamanho da página</span>
+            <select id="pdfSize">
+              <option value="a4" selected>A4 (210 × 297 mm)</option>
+              <option value="a3">A3 (297 × 420 mm)</option>
+              <option value="letter">Carta / Letter (216 × 279 mm)</option>
+              <option value="custom">Personalizado (mm)</option>
+              <option value="fit">Ajustar ao tamanho da imagem</option>
+            </select>
+          </label>
+
+          <div class="row-inline row off" id="pdfCustomRow">
+            <label class="row">
+              <span>Largura (mm)</span>
+              <input type="number" id="pdfCustomW" min="50" max="1200" value="210">
+            </label>
+            <label class="row">
+              <span>Altura (mm)</span>
+              <input type="number" id="pdfCustomH" min="50" max="1200" value="297">
+            </label>
+          </div>
+
+          <label class="row" id="rowOri">
+            <span>Orientação</span>
+            <select id="pdfOri">
+              <option value="auto" selected>Automática (por imagem)</option>
+              <option value="p">Retrato (vertical)</option>
+              <option value="l">Paisagem (horizontal)</option>
+            </select>
+          </label>
+
+          <label class="row" id="rowFit">
+            <span>Ajuste da imagem na página</span>
+            <select id="pdfFit">
+              <option value="contain" selected>Ajustar dentro da página</option>
+              <option value="cover">Preencher página (cortar bordas)</option>
+              <option value="original">Preservar proporções originais</option>
+            </select>
+          </label>
+
+          <label class="row">
+            <span>Margem <b id="mVal">10</b> mm</span>
+            <input type="range" id="pdfM" min="0" max="40" value="10">
+          </label>
+
+          <label class="row">
+            <span>Qualidade das imagens</span>
+            <select id="pdfQ">
+              <option value="max">Máxima (95%)</option>
+              <option value="high" selected>Alta (88%)</option>
+              <option value="med">Média (76% · menor arquivo)</option>
+              <option value="small">Compacta (62%)</option>
+            </select>
+          </label>
+
+          <label class="row">
+            <span>Nome do arquivo</span>
+            <input type="text" id="pdfName" value="ConverCat" maxlength="80" autocomplete="off">
+          </label>
+
+          <div class="pdf-mini-preview" aria-label="Pré-visualização do layout da página">
+            <div id="pdfMiniSheet"></div>
+            <small id="pdfMiniLabel">Prévia da página (A4 · margem 10 mm)</small>
+          </div>
+        </aside>
+
+        <div class="glass listbox">
+          <div class="lhead">
+            <h3 class="section-title">Páginas (<span id="pgCount">0</span>)</h3>
+            <span class="sum"></span>
+          </div>
+
+          <ul class="grid" id="pgList" aria-label="Páginas ordenáveis do PDF"></ul>
+
+          <div class="empty">
+            <div class="empty-icon" aria-hidden="true">📚</div>
+            <strong>Nenhuma imagem adicionada.</strong><br>
+            <small>Solte imagens acima para montar e ordenar seu documento PDF.</small>
+          </div>
+
+          <div class="pdf-progress" id="pdfProgressBox" hidden>
+            <div class="bar" role="progressbar" id="pdfProgBar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progresso da geração do PDF">
+              <i id="pdfProgFill"></i>
+            </div>
+          </div>
+
+          <div class="result" id="pdfRes" hidden aria-live="polite"></div>
+
+          <div class="actions">
+            <button type="button" class="btn primary" id="pdfGo">📄 Criar PDF</button>
+            <button type="button" class="btn" id="pdfPreviewBtn" hidden>👁 Prévia das páginas</button>
+            <button type="button" class="btn ghost" id="pdfClear">🧹 Limpar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-row">
+      <span>Feito com 🐾 por ConverCat</span>
+      <span>·</span>
+      <span>Seus arquivos <strong>nunca saem</strong> do seu dispositivo</span>
+      <span>·</span>
+      <span>Suporte offline via PWA</span>
+    </div>
+  </footer>
+
+  <!-- Modal de prévia do PDF -->
+  <div class="modal-backdrop" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="pdfModalTitle">Pré-visualização das páginas do PDF</h3>
+        <button type="button" class="ic" id="pdfModalClose" aria-label="Fechar pré-visualização">✕</button>
+      </div>
+      <div class="modal-pages" id="pdfModalPages"></div>
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="polite" aria-atomic="false"></div>
+  <div id="srStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
